@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Her Era</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7f5;--bg2:#eef2ee;--card:#ffffff;--border:#d8e8dc;--border2:#b8d4be;
+  --accent:#3a9e6a;--accent2:#2d7d52;--accentlt:#e6f5ed;--muted:#7a9e87;--muted2:#5a7d65;
+  --text:#1a2e22;--text2:#3d5c48;--red:#c0504a;--redlt:#fdf0ef;--gold:#b8860b;
+  --goldlt:#fdf8e6;--blue:#3a7ab8;--bluelt:#eef4fc;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 4px 12px rgba(0,0,0,0.04);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;font-weight:400;min-height:100vh;padding-bottom:92px;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 80% 0%,rgba(58,158,106,0.07) 0%,transparent 55%);pointer-events:none;z-index:0;}
+.wrap{max-width:480px;margin:0 auto;padding:0 18px;position:relative;z-index:1;}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(245,247,245,0.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:8px 0 18px;z-index:100;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 0;opacity:0.35;transition:opacity 0.15s;}
+.ni.active{opacity:1;}
+.ni-icon{font-size:1.15rem;}
+.ni-label{font-size:0.57rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+.ni.active .ni-label{color:var(--accent);}
+.page{display:none;}
+.page.active{display:block;animation:fadeUp 0.2s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);}
+.modal-overlay{position:fixed;inset:0;background:rgba(10,25,15,0.55);backdrop-filter:blur(4px);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--card);border-radius:24px 24px 0 0;padding:24px 20px 36px;width:100%;max-width:480px;animation:slideUp 0.25s ease;max-height:90vh;overflow-y:auto;}
+@keyframes slideUp{from{transform:translateY(40px)}to{transform:translateY(0)}}
+.modal-title{font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:4px;}
+.modal-sub{font-size:0.76rem;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.goal-field{display:flex;flex-direction:column;gap:5px;}
+.gf-label{font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted2);font-weight:700;}
+.gf-input{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;outline:none;transition:border-color 0.15s;width:100%;}
+.gf-input:focus{border-color:var(--accent);}
+.gf-select{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:600;outline:none;transition:border-color 0.15s;width:100%;-webkit-appearance:none;cursor:pointer;}
+.gf-select:focus{border-color:var(--accent);}
+.goal-preview{background:var(--accentlt);border:1px solid var(--border2);border-radius:12px;padding:13px 14px;margin-bottom:16px;}
+.gp-title{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:8px;font-weight:700;}
+.gp-row{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;}
+.gp-key{color:var(--muted2);font-weight:500;}
+.gp-val{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--accent2);}
+.gp-note{font-family:'Lora',serif;font-style:italic;font-size:0.82rem;color:var(--muted2);margin-top:8px;line-height:1.5;border-top:1px solid var(--border2);padding-top:8px;}
+.modal-save-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:13px;font-family:'Nunito',sans-serif;font-size:0.92rem;font-weight:700;cursor:pointer;transition:all 0.15s;}
+.modal-save-btn:active{transform:scale(0.97);}
+.modal-cancel{width:100%;background:transparent;border:none;color:var(--muted);font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer;padding:10px;margin-top:4px;}
+/* HOME */
+.home-top{padding:26px 0 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.ht-greet{font-family:'Lora',serif;font-size:1.8rem;font-weight:700;color:var(--text);line-height:1.1;}
+.ht-greet em{font-style:italic;color:var(--accent);}
+.ht-date{font-size:0.67rem;color:var(--muted);margin-top:5px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;}
+.ht-quote{margin-top:9px;font-family:'Lora',serif;font-style:italic;font-size:0.87rem;color:var(--muted2);line-height:1.55;border-left:2px solid var(--border2);padding-left:10px;max-width:240px;}
+.plant-wrap{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.plant-svg{width:62px;height:62px;}
+.plant-pct{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:var(--muted);font-weight:600;}
+.hvm{padding:18px 18px 14px;margin-bottom:13px;}
+.hvm-lbl{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:13px;text-align:center;font-weight:700;}
+.hvm-row{display:flex;gap:10px;align-items:center;margin-bottom:11px;}
+.hvm-side{flex:1;border-radius:12px;padding:12px 8px;text-align:center;}
+.s-him{background:var(--redlt);border:1px solid rgba(192,80,74,0.18);}
+.s-me{background:var(--accentlt);border:1px solid rgba(58,158,106,0.2);}
+.hvm-num{font-family:'IBM Plex Mono',monospace;font-size:2.6rem;font-weight:600;line-height:1;}
+.s-him .hvm-num{color:var(--red);}
+.s-me .hvm-num{color:var(--accent);}
+.hvm-sub{font-size:0.62rem;color:var(--muted2);margin-top:3px;line-height:1.3;font-weight:500;}
+.hvm-vs{font-size:0.68rem;color:var(--muted);flex-shrink:0;font-weight:600;}
+.bar-lbls{display:flex;justify-content:space-between;font-size:0.58rem;color:var(--muted);margin-bottom:5px;font-weight:600;}
+.bar-track{height:6px;background:var(--bg2);border-radius:50px;overflow:hidden;display:flex;border:1px solid var(--border);}
+.bar-him{height:100%;background:var(--red);opacity:0.55;transition:width 0.5s ease;}
+.bar-me{height:100%;background:linear-gradient(90deg,var(--accent),#5bc98a);transition:width 0.5s ease;}
+.verdict{text-align:center;margin-top:9px;font-family:'Lora',serif;font-style:italic;font-size:0.9rem;color:var(--muted2);line-height:1.4;}
+.verdict b{color:var(--accent2);font-style:normal;}
+.miss-btn{width:100%;background:transparent;border:1px solid rgba(192,80,74,0.3);color:var(--red);border-radius:9px;padding:9px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.15s;margin-top:9px;}
+.miss-btn:active{transform:scale(0.97);}
+.redir{background:var(--accentlt);border:1px solid var(--border2);border-left:3px solid var(--accent);border-radius:13px;padding:14px;margin-bottom:12px;display:none;}
+.redir.show{display:block;animation:fadeUp 0.22s ease;}
+.redir-tag{font-size:0.58rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:5px;font-weight:700;}
+.redir-txt{font-family:'Lora',serif;font-style:italic;font-size:0.97rem;color:var(--text);line-height:1.5;}
+.redir-close{margin-top:9px;background:var(--accent);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:0.74rem;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;}
+.focus-card{padding:14px 16px;margin-bottom:13px;}
+.focus-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.focus-title{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);font-weight:700;}
+.focus-hint{font-size:0.64rem;color:var(--muted);font-weight:500;}
+.focus-snap{background:var(--accentlt);border:1px solid var(--border2);border-radius:10px;padding:12px 13px;margin-bottom:9px;display:none;}
+.focus-snap.show{display:block;animation:fadeUp 0.2s ease;}
+.focus-snap-txt{font-family:'Lora',serif;font-style:italic;font-size:0.97rem;color:var(--text);line-height:1.5;}
+.focus-snap-close{margin-top:9px;background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:7px;padding:5px 13px;font-size:0.72rem;font-family:'Nunito',sans-serif;font-weight:600;cursor:pointer;}
+.focus-btn{width:100%;background:var(--accentlt);border:1px solid var(--border2);color:var(--accent2);border-radius:9px;padding:10px;font-family:'Nunito',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;}
+.focus-btn:active{transform:scale(0.97);}
+.snap-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;}
+.snap-card{padding:11px 8px;text-align:center;}
+.snap-val{font-family:'IBM Plex Mono',monospace;font-size:1.75rem;font-weight:600;color:var(--accent);line-height:1;}
+.snap-lbl{font-size:0.57rem;color:var(--muted);margin-top:3px;line-height:1.3;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;}
+.sec-lbl{font-family:'Lora',serif;font-size:1rem;color:var(--text2);margin-bottom:9px;font-weight:600;}
+.week-strip{display:flex;gap:5px;margin-bottom:20px;}
+.ws-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.ws-dl{font-size:0.52rem;color:var(--muted);text-transform:uppercase;font-weight:700;}
+.ws-bars{height:32px;display:flex;align-items:flex-end;gap:2px;width:100%;}
+.ws-b{flex:1;border-radius:2px 2px 0 0;}
+.ws-b.him{background:var(--red);opacity:0.35;}
+.ws-b.me{background:var(--accent);opacity:0.75;}
+.ws-date{font-family:'IBM Plex Mono',monospace;font-size:0.52rem;color:var(--muted);font-weight:600;}
+/* CHECKLIST */
+.page-head{padding:22px 0 14px;}
+.page-title{font-family:'Lora',serif;font-size:1.55rem;font-weight:700;color:var(--text);}
+.page-sub{font-size:0.76rem;color:var(--muted);margin-top:3px;line-height:1.5;font-weight:500;}
+.sec-head-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;margin-top:2px;}
+.sec-head-lbl{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;}
+.edit-toggle-btn{font-size:0.65rem;color:var(--accent2);background:var(--accentlt);border:1px solid var(--border2);border-radius:20px;padding:3px 10px;cursor:pointer;font-weight:700;font-family:'Nunito',sans-serif;}
+.edit-toggle-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.pri-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px;}
+.pri-item{padding:11px 12px;display:flex;align-items:flex-start;gap:9px;cursor:pointer;transition:all 0.15s;user-select:none;position:relative;}
+.pri-item:active{transform:scale(0.97);}
+.pri-item.done{background:var(--accentlt)!important;}
+.pri-item.done .pi-name{color:var(--muted);text-decoration:line-through;}
+.pi-dot{width:8px;height:8px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;margin-top:4px;transition:all 0.15s;}
+.pri-item.done .pi-dot{background:var(--accent);border-color:var(--accent);}
+.pi-name{font-size:0.82rem;font-weight:600;line-height:1.2;color:var(--text);}
+.pi-note{font-size:0.62rem;color:var(--muted);margin-top:2px;font-weight:500;}
+.pri-item.edit-mode{cursor:default;background:var(--bg)!important;}
+.pri-item.edit-mode:active{transform:none;}
+.pi-del-btn{position:absolute;top:6px;right:6px;background:var(--redlt);color:var(--red);border:none;border-radius:50%;width:18px;height:18px;font-size:0.65rem;cursor:pointer;display:none;align-items:center;justify-content:center;line-height:1;font-weight:700;}
+.edit-mode .pi-del-btn{display:flex;}
+.pi-edit-name{font-size:0.8rem;font-weight:600;color:var(--text);background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:3px 6px;width:100%;outline:none;font-family:'Nunito',sans-serif;}
+.pi-edit-name:focus{border-color:var(--accent);}
+.add-item-row{grid-column:1/-1;display:none;gap:6px;align-items:center;}
+.add-item-row.show{display:flex;}
+.add-item-input{flex:1;background:var(--bg);border:1.5px solid var(--border2);border-radius:10px;padding:9px 12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:0.83rem;font-weight:500;outline:none;}
+.add-item-input:focus{border-color:var(--accent);}
+.add-item-input::placeholder{color:var(--muted);}
+.add-item-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+.add-item-btn:active{transform:scale(0.96);}
+.ext-sec{margin-bottom:18px;}
+.ext-sec-title{font-family:'Lora',serif;font-size:0.95rem;color:var(--text);margin-bottom:7px;display:flex;align-items:center;gap:7px;font-weight:600;}
+.ext-badge{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;background:var(--accentlt);color:var(--accent2);padding:2px 8px;border-radius:20px;font-weight:600;}
+.ext-items{display:flex;flex-direction:column;gap:5px;}
+.ext-item{border-left:3px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,0.04);position:relative;}
+.ext-item:active{transform:scale(0.98);}
+.ext-item.done{opacity:0.45;}
+.ext-item.done .ei-name{text-decoration:line-through;}
+.ext-item.c-mind{border-left-color:var(--blue);}
+.ext-item.c-nodoom{border-left-color:var(--gold);}
+.ext-item.c-self{border-left-color:var(--accent);}
+.ei-dot{width:7px;height:7px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;margin-top:4px;}
+.ext-item.done .ei-dot{background:var(--accent);border-color:var(--accent);}
+.ei-name{font-size:0.82rem;color:var(--text);font-weight:600;flex:1;}
+.ei-note{font-size:0.63rem;color:var(--muted);margin-top:2px;font-weight:500;}
+.ei-del-btn{background:var(--redlt);color:var(--red);border:none;border-radius:50%;width:18px;height:18px;font-size:0.65rem;cursor:pointer;display:none;align-items:center;justify-content:center;line-height:1;font-weight:700;flex-shrink:0;margin-top:1px;}
+.edit-mode-ext .ei-del-btn{display:flex;}
+.edit-mode-ext{cursor:default!important;}
+.edit-mode-ext:active{transform:none!important;}
+.ei-edit-name{font-size:0.8rem;font-weight:600;color:var(--text);background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:3px 6px;width:100%;outline:none;font-family:'Nunito',sans-serif;}
+.ei-edit-name:focus{border-color:var(--accent);}
+.ext-add-row{display:none;gap:6px;align-items:center;margin-top:5px;}
+.ext-add-row.show{display:flex;}
+/* FOOD */
+.wt-card{padding:16px;margin-bottom:14px;}
+.wt-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:12px;}
+.wt-label{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:4px;font-weight:700;}
+.wt-nums{display:flex;align-items:center;gap:8px;}
+.wt-cur{font-family:'IBM Plex Mono',monospace;font-size:1.9rem;font-weight:600;color:var(--text);line-height:1;}
+.wt-arrow{font-size:1rem;color:var(--muted);}
+.wt-goal-num{font-family:'IBM Plex Mono',monospace;font-size:1.9rem;font-weight:600;color:var(--accent);line-height:1;}
+.wt-right{text-align:right;}
+.wt-val{font-family:'IBM Plex Mono',monospace;font-size:1.3rem;font-weight:600;color:var(--text);}
+.wt-kg{font-size:0.62rem;color:var(--muted);text-align:right;margin-top:1px;font-weight:600;}
+.wt-btn{background:var(--bg2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:1rem;font-family:'Nunito',sans-serif;font-weight:700;}
+.wt-btn:active{background:var(--accent);color:#fff;}
+.wt-bar-wrap{margin-bottom:8px;}
+.wt-bar-track{height:7px;background:var(--bg2);border-radius:50px;overflow:hidden;margin-bottom:5px;border:1px solid var(--border);}
+.wt-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),#5bc98a);border-radius:50px;transition:width 0.5s ease;}
+.wt-bar-labels{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:var(--muted);font-weight:600;}
+.wt-tip{margin-top:10px;font-size:0.74rem;color:var(--text2);line-height:1.6;background:var(--accentlt);border-radius:9px;padding:10px 12px;font-weight:500;}
+.wt-tip b{color:var(--accent2);font-weight:700;}
+.goal-edit-btn{display:inline-flex;align-items:center;gap:4px;margin-top:8px;background:transparent;border:1px solid var(--border2);color:var(--accent2);border-radius:8px;padding:5px 12px;font-size:0.72rem;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;}
+.meal-grid-card{padding:12px;margin-bottom:10px;}
+.meal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.meal-cell{display:flex;flex-direction:column;gap:4px;}
+.meal-cell-label{font-size:0.58rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted2);font-weight:700;}
+.meal-textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;color:var(--text);font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:500;outline:none;resize:none;line-height:1.5;min-height:70px;}
+.meal-textarea:focus{border-color:var(--accent);}
+.meal-textarea::placeholder{color:var(--muted);font-size:0.72rem;}
+.meal-ex-row{margin-top:6px;display:flex;flex-direction:column;gap:4px;}
+.meal-cell-label-ex{font-size:0.58rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted2);font-weight:700;}
+.meal-textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:0.83rem;font-weight:500;outline:none;resize:none;line-height:1.55;min-height:62px;}
+.meal-textarea:focus{border-color:var(--accent);}
+.meal-textarea::placeholder{color:var(--muted);font-size:0.76rem;}
+.ex-textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;color:var(--text);font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:500;outline:none;resize:none;line-height:1.5;min-height:44px;}
+.ex-textarea:focus{border-color:var(--accent);}
+.ex-textarea::placeholder{color:var(--muted);font-size:0.72rem;}
+.food-analyze-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:13px;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;margin-bottom:14px;}
+.food-analyze-btn:active{transform:scale(0.97);background:var(--accent2);}
+.nutrition-card{padding:16px;margin-bottom:14px;display:none;}
+.nutrition-card.show{display:block;animation:fadeUp 0.25s ease;}
+.nut-macros{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px;}
+.nut-macro{background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:11px 12px;}
+.nut-macro-val{font-family:'IBM Plex Mono',monospace;font-size:1.45rem;font-weight:600;line-height:1;}
+.nut-macro-name{font-size:0.65rem;color:var(--muted);margin-top:3px;font-weight:600;}
+.nut-macro-bar{height:4px;background:var(--bg2);border-radius:50px;margin-top:7px;overflow:hidden;}
+.nut-macro-fill{height:100%;border-radius:50px;transition:width 0.5s ease;}
+.nut-section-lbl{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:10px;font-weight:700;}
+.food-src-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.food-src-item:last-child{border-bottom:none;}
+.bk-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:10px;}
+.bk-tab{flex:1;padding:6px 4px;text-align:center;font-size:0.62rem;font-weight:700;color:var(--muted);cursor:pointer;background:var(--bg2);border-right:1px solid var(--border);transition:all 0.13s;}
+.bk-tab:last-child{border-right:none;}
+.bk-tab.active{background:var(--accentlt);color:var(--accent2);}
+.bk-pane{display:none;}
+.bk-pane.active{display:block;}
+.food-src-name{font-size:0.82rem;font-weight:600;color:var(--text);flex:1;}
+.food-src-macros{display:flex;flex-direction:column;gap:3px;align-items:flex-end;}
+.food-src-tag{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;padding:1px 7px;border-radius:20px;font-weight:600;white-space:nowrap;}
+.food-src-tag.p{background:var(--accentlt);color:var(--accent2);}
+.food-src-tag.c{background:var(--goldlt);color:var(--gold);}
+.food-src-tag.f{background:var(--bluelt);color:var(--blue);}
+.food-src-tag.k{background:var(--redlt);color:var(--red);}
+.remaining-card{border-radius:13px;padding:14px;margin-bottom:13px;}
+.rem-title{font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:10px;font-weight:700;}
+.rem-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.rem-name{font-size:0.78rem;color:var(--text2);font-weight:600;width:62px;flex-shrink:0;}
+.rem-bar-wrap{flex:1;height:7px;background:var(--bg2);border-radius:50px;overflow:hidden;border:1px solid var(--border);}
+.rem-bar-fill{height:100%;border-radius:50px;transition:width 0.5s;}
+.rem-val{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;font-weight:600;min-width:60px;text-align:right;}
+.rem-val.met{color:var(--accent2);}
+.rem-val.under{color:var(--red);}
+.sugg-section{margin-top:14px;}
+.sugg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.sugg-title{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);font-weight:700;}
+.sugg-refresh{background:transparent;border:1px dashed var(--border2);color:var(--muted2);border-radius:20px;padding:3px 10px;font-family:'Nunito',sans-serif;font-size:0.65rem;font-weight:700;cursor:pointer;transition:all 0.14s;}
+.sugg-refresh:hover{background:var(--accentlt);color:var(--accent2);border-color:var(--accent);}
+.sugg-refresh:active{transform:scale(0.95);}
+.sugg-opt{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:7px;}
+.sugg-opt:last-child{margin-bottom:0;}
+.sugg-opt-title{font-size:0.83rem;font-weight:700;color:var(--text);margin-bottom:3px;}
+.sugg-opt-desc{font-size:0.74rem;color:var(--muted2);line-height:1.5;font-weight:500;}
+.sugg-opt-macros{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+.sugg-opt-tag{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;padding:1px 7px;border-radius:20px;font-weight:600;background:var(--accentlt);color:var(--accent2);}
+.unrecog-box{background:var(--goldlt);border:1px solid rgba(184,134,11,0.25);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:0.74rem;color:var(--gold);font-weight:600;display:none;line-height:1.5;}
+.unrecog-box.show{display:block;}
+.food-log{margin-bottom:20px;}
+.food-log-title{font-family:'Lora',serif;font-size:1rem;color:var(--text);margin-bottom:9px;font-weight:600;}
+.food-log-item{border-radius:11px;padding:11px 13px;margin-bottom:6px;}
+.fli-date{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;color:var(--muted);margin-bottom:5px;font-weight:600;}
+.fli-macros{display:flex;gap:6px;flex-wrap:wrap;}
+.fli-macro{font-family:'IBM Plex Mono',monospace;font-size:0.68rem;padding:2px 8px;border-radius:20px;font-weight:600;}
+.fli-macro.protein{background:var(--accentlt);color:var(--accent2);}
+.fli-macro.carbs{background:var(--goldlt);color:var(--gold);}
+.fli-macro.fats{background:var(--bluelt);color:var(--blue);}
+.fli-macro.cals{background:var(--redlt);color:var(--red);}
+.food-log-empty{text-align:center;color:var(--muted);font-size:0.8rem;padding:18px;font-style:italic;}
+.sec-head-lbl2{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;margin-bottom:9px;}
+/* CALENDAR */
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;padding-top:22px;}
+.cal-month{font-family:'Lora',serif;font-size:1.2rem;font-weight:700;color:var(--text);}
+.cal-navs{display:flex;gap:6px;}
+.cal-navbtn{background:var(--card);border:1px solid var(--border);color:var(--accent);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:0.95rem;box-shadow:var(--shadow);}
+.cal-wrap{padding:14px;margin-bottom:11px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-dn{text-align:center;font-size:0.56rem;color:var(--muted);padding:0 0 8px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;}
+.cal-cell{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent;cursor:default;padding:2px;}
+.cal-cell.today{border-color:var(--accent);background:var(--accentlt);}
+.cal-cell.today .cal-day-num{color:var(--accent2);}
+.cal-day-num{font-family:'IBM Plex Mono',monospace;font-size:0.68rem;font-weight:600;color:var(--text2);line-height:1;}
+.cal-bars{display:flex;gap:2px;align-items:flex-end;height:14px;width:100%;justify-content:center;}
+.cal-bar{width:5px;border-radius:2px 2px 0 0;}
+.cal-bar.habit{background:var(--accent);}
+.cal-bar.food{background:var(--gold);}
+.cal-bar.miss{background:var(--red);opacity:0.6;}
+.cal-legend{display:flex;gap:12px;justify-content:center;font-size:0.64rem;color:var(--muted);margin-bottom:13px;flex-wrap:wrap;font-weight:600;}
+.cleg{display:flex;align-items:center;gap:4px;}
+.cleg-dot{width:7px;height:7px;border-radius:50%;}
+.month-box{padding:14px;text-align:center;font-family:'Lora',serif;font-style:italic;font-size:0.9rem;color:var(--muted2);line-height:1.5;}
+.month-box b{color:var(--accent2);font-style:normal;}
+.heart-float{position:fixed;font-size:1.2rem;pointer-events:none;z-index:999;animation:floatUp 0.85s ease-out forwards;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-75px) scale(1.2)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="home-top">
+    <div>
+      <div class="ht-greet" id="greetText"><em>her era</em></div>
+      <div class="ht-date" id="headerDate"></div>
+      <div class="ht-quote" id="headerQuote"></div>
+    </div>
+    <div class="plant-wrap">
+      <svg class="plant-svg" viewBox="0 0 64 64" fill="none">
+        <path d="M22 46 L20 58 L44 58 L42 46 Z" fill="#c8dfc8" stroke="#a8c8a8" stroke-width="1"/>
+        <rect x="19" y="43" width="26" height="5" rx="2" fill="#a8c8a8"/>
+        <ellipse cx="32" cy="43" rx="11" ry="2.5" fill="#b8d4b8"/>
+        <path d="M32 43 L32 28" stroke="#3a9e6a" stroke-width="1.8" stroke-linecap="round"/>
+        <g id="leaf1" opacity="0" style="transition:opacity 0.8s ease"><path d="M32 38 Q26 33 24 27 Q30 28 32 34" fill="#3a9e6a" opacity="0.8"/></g>
+        <g id="leaf2" opacity="0" style="transition:opacity 0.8s ease"><path d="M32 34 Q38 29 40 23 Q34 24 32 30" fill="#4ab87a" opacity="0.75"/></g>
+        <g id="leaf3" opacity="0" style="transition:opacity 0.8s ease"><path d="M32 30 Q25 25 24 18 Q31 19 32 26" fill="#3a9e6a" opacity="0.7"/></g>
+        <g id="leaf4" opacity="0" style="transition:opacity 0.8s ease"><path d="M32 26 Q39 20 42 13 Q35 15 32 22" fill="#5bc98a" opacity="0.65"/></g>
+        <g id="flower" opacity="0" style="transition:opacity 0.8s ease"><circle cx="32" cy="23" r="4" fill="#a8e8c0" opacity="0.9"/><circle cx="32" cy="23" r="2" fill="#ffffff" opacity="0.7"/></g>
+      </svg>
+      <div class="plant-pct" id="plantPct">0%</div>
+    </div>
+  </div>
+  <div class="hvm card">
+    <div class="hvm-lbl">Today's score</div>
+    <div class="hvm-row">
+      <div class="hvm-side s-him"><div class="hvm-num" id="hvmHim">0</div><div class="hvm-sub">crossed<br>my mind</div></div>
+      <div class="hvm-vs">vs</div>
+      <div class="hvm-side s-me"><div class="hvm-num" id="hvmMe">0</div><div class="hvm-sub">did something<br>for me</div></div>
+    </div>
+    <div class="bar-lbls"><span>him</span><span>me</span></div>
+    <div class="bar-track"><div class="bar-him" id="barHim" style="width:50%"></div><div class="bar-me" id="barMe" style="width:50%"></div></div>
+    <div class="verdict" id="verdict">Every tick on your list grows the plant. 🌱</div>
+    <button class="miss-btn" onclick="addMiss()">+ crossed my mind</button>
+  </div>
+  <div class="redir" id="redir">
+    <div class="redir-tag">Channel it</div>
+    <div class="redir-txt" id="redirTxt"></div>
+    <button class="redir-close" onclick="this.parentElement.classList.remove('show')">On it ✓</button>
+  </div>
+  <div class="focus-card card">
+    <div class="focus-top"><div class="focus-title">Can't focus?</div><div class="focus-hint">tap when brain drifts</div></div>
+    <div class="focus-snap" id="focusSnap"><div class="focus-snap-txt" id="focusSnapTxt"></div><button class="focus-snap-close" onclick="this.parentElement.classList.remove('show')">done ✓</button></div>
+    <button class="focus-btn" onclick="snapFocus()">I'm losing focus — snap me back</button>
+  </div>
+  <div class="snap-row">
+    <div class="snap-card card"><div class="snap-val" id="snapDone">0</div><div class="snap-lbl">done today</div></div>
+    <div class="snap-card card"><div class="snap-val" id="snapStreak">0</div><div class="snap-lbl">best streak</div></div>
+    <div class="snap-card card"><div class="snap-val" id="snapTotal">0</div><div class="snap-lbl">total ever</div></div>
+  </div>
+  <div class="sec-lbl">This week</div>
+  <div class="week-strip" id="weekStrip"></div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="page" id="page-check">
+  <div class="page-head"><div class="page-title">Checklist</div><div class="page-sub">No order, no pressure. Just options.</div></div>
+  <div class="sec-head-row">
+    <div class="sec-head-lbl">Your day — in order</div>
+    <button class="edit-toggle-btn" id="priEditBtn" onclick="togglePriEdit()">✎ Edit</button>
+  </div>
+  <div class="pri-grid" id="priGrid"></div>
+  <div class="sec-head-row" style="margin-top:4px">
+    <div class="sec-head-lbl">Everything else</div>
+    <button class="edit-toggle-btn" id="extEditBtn" onclick="toggleExtEdit()">✎ Edit</button>
+  </div>
+  <div id="extrasContent"></div>
+</div>
+
+<!-- FOOD -->
+<div class="page" id="page-food">
+  <div class="page-head"><div class="page-title">Food & body</div><div class="page-sub">Log meals and track your progress.</div></div>
+  <div class="wt-card card">
+    <div class="wt-top">
+      <div>
+        <div class="wt-label">Your goal</div>
+        <div class="wt-nums"><span class="wt-cur" id="wtCur">—</span><span class="wt-arrow">→</span><span class="wt-goal-num" id="wtGoalNum">—</span></div>
+      </div>
+      <div class="wt-right">
+        <div class="wt-label">Current weight</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px"><button class="wt-btn" onclick="changeWeight(-0.5)">−</button><span class="wt-val" id="wtVal">—</span><button class="wt-btn" onclick="changeWeight(0.5)">+</button></div>
+        <div class="wt-kg">kg</div>
+      </div>
+    </div>
+    <div class="wt-bar-wrap"><div class="wt-bar-track"><div class="wt-bar-fill" id="wtBarFill" style="width:0%"></div></div><div class="wt-bar-labels"><span id="wtStartLbl">—</span><span id="wtPctLbl">0% there</span><span id="wtGoalLbl">—</span></div></div>
+    <div class="wt-tip" id="wtTip">Set your goal to see your daily targets.</div>
+    <button class="goal-edit-btn" onclick="openGoalModal()">⚙ Edit goal & targets</button>
+  </div>
+
+  <div class="sec-head-lbl2">What you ate today</div>
+  <div class="meal-grid-card card">
+    <div class="meal-grid">
+      <div class="meal-cell">
+        <div class="meal-cell-label">🌅 Breakfast</div>
+        <textarea class="meal-textarea" id="meal_breakfast" placeholder="2 eggs, milk, roti..." oninput="saveMealDraft('breakfast')"></textarea>
+      </div>
+      <div class="meal-cell">
+        <div class="meal-cell-label">☀️ Lunch</div>
+        <textarea class="meal-textarea" id="meal_lunch" placeholder="dal, roti, curd, rice..." oninput="saveMealDraft('lunch')"></textarea>
+      </div>
+      <div class="meal-cell">
+        <div class="meal-cell-label">🌤 Snack</div>
+        <textarea class="meal-textarea" id="meal_snack" placeholder="peanuts, banana, bread..." oninput="saveMealDraft('snack')"></textarea>
+      </div>
+      <div class="meal-cell">
+        <div class="meal-cell-label">🌙 Dinner</div>
+        <textarea class="meal-textarea" id="meal_dinner" placeholder="rajma, roti, salad..." oninput="saveMealDraft('dinner')"></textarea>
+      </div>
+    </div>
+    <div class="meal-ex-row">
+      <div class="meal-cell-label-ex">🏃 Exercise today</div>
+      <textarea class="ex-textarea" id="exerciseInput" placeholder="e.g. 30 min walk, 20 push-ups..." oninput="saveExerciseDraft()"></textarea>
+    </div>
+  </div>
+  <button class="food-analyze-btn" onclick="analyzeFood()">Calculate my macros →</button>
+  <div class="unrecog-box" id="unrecogBox"></div>
+  <div class="nutrition-card card" id="nutCard">
+    <div class="nut-section-lbl">Today's totals</div>
+    <div class="nut-macros" id="nutMacros"></div>
+    <div class="nut-section-lbl" style="margin-top:14px">Breakdown by meal</div>
+    <div class="bk-tabs">
+      <div class="bk-tab active" onclick="switchBkTab('breakfast',this)">Breakfast</div>
+      <div class="bk-tab" onclick="switchBkTab('lunch',this)">Lunch</div>
+      <div class="bk-tab" onclick="switchBkTab('snack',this)">Snack</div>
+      <div class="bk-tab" onclick="switchBkTab('dinner',this)">Dinner</div>
+      <div class="bk-tab" onclick="switchBkTab('all',this)">All</div>
+    </div>
+    <div id="foodSourceRows"></div>
+    <div class="remaining-card" style="margin-top:14px;background:var(--accentlt);border:1px solid var(--border2);">
+      <div class="rem-title">What you still need today</div>
+      <div id="remRows"></div>
+    </div>
+    <div class="sugg-section">
+      <div class="sugg-head">
+        <div class="sugg-title">Eat this next 👇</div>
+        <button class="sugg-refresh" onclick="rotateSuggestions()">↻ different</button>
+      </div>
+      <div id="suggList"></div>
+    </div>
+  </div>
+  <div class="food-log"><div class="food-log-title">Past logs</div><div id="foodLogList"></div></div>
+</div>
+
+<!-- CALENDAR -->
+<div class="page" id="page-cal">
+  <div class="cal-head"><div class="cal-month" id="calTitle"></div><div class="cal-navs"><button class="cal-navbtn" onclick="changeMonth(-1)">‹</button><button class="cal-navbtn" onclick="changeMonth(1)">›</button></div></div>
+  <div class="cal-wrap card"><div class="cal-grid" id="calGrid"></div></div>
+  <div class="cal-legend"><div class="cleg"><div class="cleg-dot" style="background:var(--red);opacity:0.6"></div>crossings</div><div class="cleg"><div class="cleg-dot" style="background:var(--accent)"></div>habits done</div><div class="cleg"><div class="cleg-dot" style="background:var(--gold)"></div>calories logged</div></div>
+  <div class="month-box card" id="monthBox"></div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="bnav">
+  <div class="ni active" onclick="switchPage('home')"><div class="ni-icon">🌱</div><div class="ni-label">Home</div></div>
+  <div class="ni" onclick="switchPage('check')"><div class="ni-icon">✦</div><div class="ni-label">Checklist</div></div>
+  <div class="ni" onclick="switchPage('food')"><div class="ni-icon">🥗</div><div class="ni-label">Food</div></div>
+  <div class="ni" onclick="switchPage('cal')"><div class="ni-icon">◻</div><div class="ni-label">Calendar</div></div>
+</div>
+
+<!-- GOAL MODAL -->
+<div class="modal-overlay" id="goalModal" onclick="maybeCloseModal(event)">
+  <div class="modal-box">
+    <div class="modal-title">Set your goal</div>
+    <div class="modal-sub">I'll calculate your exact daily calorie & protein targets.</div>
+    <div class="goal-grid">
+      <div class="goal-field"><div class="gf-label">Current weight (kg)</div><input class="gf-input" type="number" id="gCurrent" min="30" max="150" step="0.5" placeholder="e.g. 43" oninput="previewGoal()"></div>
+      <div class="goal-field"><div class="gf-label">Target weight (kg)</div><input class="gf-input" type="number" id="gTarget" min="30" max="150" step="0.5" placeholder="e.g. 50" oninput="previewGoal()"></div>
+      <div class="goal-field"><div class="gf-label">Timeframe</div>
+        <select class="gf-select" id="gMonths" onchange="previewGoal()">
+          <option value="">Select...</option>
+          <option value="3">3 months</option><option value="4">4 months</option><option value="5">5 months</option>
+          <option value="6">6 months</option><option value="8">8 months</option><option value="10">10 months</option>
+          <option value="12">12 months</option><option value="18">18 months</option><option value="24">24 months</option>
+        </select>
+      </div>
+      <div class="goal-field"><div class="gf-label">Goal type</div>
+        <select class="gf-select" id="gType" onchange="previewGoal()">
+          <option value="muscle">Gain muscle</option><option value="lose">Lose fat</option><option value="recomp">Recomposition</option>
+        </select>
+      </div>
+      <div class="goal-field"><div class="gf-label">Activity level</div>
+        <select class="gf-select" id="gActivity" onchange="previewGoal()">
+          <option value="1.2">Sedentary (desk job)</option><option value="1.375">Light (1–3x/week)</option>
+          <option value="1.55" selected>Moderate (3–5x/week)</option><option value="1.725">Active (6–7x/week)</option>
+          <option value="1.9">Very active (2x/day)</option>
+        </select>
+      </div>
+      <div class="goal-field"><div class="gf-label">Age</div><input class="gf-input" type="number" id="gAge" min="14" max="80" step="1" placeholder="e.g. 21" oninput="previewGoal()"></div>
+    </div>
+    <div class="goal-preview" id="goalPreview" style="display:none">
+      <div class="gp-title">Your daily targets</div>
+      <div id="goalPreviewRows"></div>
+      <div class="gp-note" id="goalPreviewNote"></div>
+    </div>
+    <button class="modal-save-btn" onclick="saveGoal()">Save & update targets</button>
+    <button class="modal-cancel" onclick="closeGoalModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+const KM='hera_miss5',KC='hera_check5',KF='hera_food3',KW='hera_weight3',KG='hera_goal2',KPR='hera_pri2',KEX='hera_ext2';
+
+// ── INDIAN FOOD DATABASE (per 100g: cal, pro, carb, fat, fiber, unit, unitG) ──
+const FOOD_DB={
+  'roti':{cal:297,pro:9,carb:55,fat:4,fiber:3,unit:'piece',unitG:40},
+  'chapati':{cal:297,pro:9,carb:55,fat:4,fiber:3,unit:'piece',unitG:40},
+  'rice':{cal:130,pro:2.7,carb:28,fat:0.3,fiber:0.4,unit:'bowl',unitG:150},
+  'brown rice':{cal:112,pro:2.6,carb:23,fat:0.9,fiber:1.8,unit:'bowl',unitG:150},
+  'poha':{cal:333,pro:6,carb:73,fat:1,fiber:2,unit:'plate',unitG:150},
+  'upma':{cal:156,pro:4,carb:26,fat:4,fiber:2,unit:'plate',unitG:200},
+  'idli':{cal:58,pro:2,carb:12,fat:0.4,fiber:0.5,unit:'piece',unitG:50},
+  'dosa':{cal:168,pro:3.7,carb:30,fat:3.7,fiber:1,unit:'piece',unitG:100},
+  'paratha':{cal:300,pro:6,carb:42,fat:12,fiber:3,unit:'piece',unitG:80},
+  'bread':{cal:265,pro:9,carb:49,fat:3,fiber:2,unit:'slice',unitG:30},
+  'oats':{cal:389,pro:17,carb:66,fat:7,fiber:10,unit:'bowl',unitG:80},
+  'puri':{cal:330,pro:6,carb:40,fat:16,fiber:2,unit:'piece',unitG:35},
+  'naan':{cal:310,pro:9,carb:57,fat:6,fiber:2,unit:'piece',unitG:90},
+  'samosa':{cal:262,pro:4,carb:28,fat:15,fiber:2,unit:'piece',unitG:90},
+  'bhatura':{cal:340,pro:7,carb:45,fat:15,fiber:2,unit:'piece',unitG:80},
+  'maggi':{cal:350,pro:8,carb:51,fat:13,fiber:2,unit:'pack',unitG:70},
+  'cornflakes':{cal:357,pro:7,carb:84,fat:0.4,fiber:1,unit:'bowl',unitG:40},
+  'dal':{cal:116,pro:9,carb:20,fat:0.4,fiber:4,unit:'bowl',unitG:200},
+  'toor dal':{cal:116,pro:9,carb:20,fat:0.4,fiber:4,unit:'bowl',unitG:200},
+  'moong dal':{cal:105,pro:8,carb:18,fat:0.4,fiber:4,unit:'bowl',unitG:200},
+  'masoor dal':{cal:116,pro:9,carb:20,fat:0.4,fiber:4,unit:'bowl',unitG:200},
+  'chana dal':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:150},
+  'rajma':{cal:127,pro:9,carb:22,fat:0.5,fiber:7,unit:'bowl',unitG:200},
+  'chole':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:200},
+  'chana':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:150},
+  'black chana':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:150},
+  'chickpeas':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:200},
+  'sprouts':{cal:30,pro:3,carb:5,fat:0.2,fiber:2,unit:'bowl',unitG:100},
+  'moong sprouts':{cal:30,pro:3,carb:5,fat:0.2,fiber:2,unit:'bowl',unitG:100},
+  'soya chunks':{cal:345,pro:52,carb:33,fat:0.5,fiber:13,unit:'bowl',unitG:100},
+  'soybean':{cal:173,pro:17,carb:10,fat:9,fiber:6,unit:'bowl',unitG:100},
+  'gram':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:150},
+  'kala chana':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:150},
+  'white chana':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:150},
+  'kabuli chana':{cal:164,pro:9,carb:27,fat:2,fiber:8,unit:'bowl',unitG:150},
+  'green gram':{cal:105,pro:8,carb:18,fat:0.4,fiber:4,unit:'bowl',unitG:150},
+  'black gram':{cal:341,pro:25,carb:60,fat:1.4,fiber:18,unit:'bowl',unitG:150},
+  'urad dal':{cal:341,pro:25,carb:60,fat:1.4,fiber:18,unit:'bowl',unitG:150},
+  'horse gram':{cal:321,pro:22,carb:57,fat:0.5,fiber:5,unit:'bowl',unitG:150},
+  'kulthi':{cal:321,pro:22,carb:57,fat:0.5,fiber:5,unit:'bowl',unitG:150},
+  'moth beans':{cal:343,pro:23,carb:62,fat:1.6,fiber:10,unit:'bowl',unitG:150},
+  'lentils':{cal:116,pro:9,carb:20,fat:0.4,fiber:4,unit:'bowl',unitG:200},
+  'milk':{cal:61,pro:3.2,carb:4.7,fat:3.3,fiber:0,unit:'glass',unitG:250},
+  'toned milk':{cal:46,pro:3.2,carb:4.5,fat:1.5,fiber:0,unit:'glass',unitG:250},
+  'curd':{cal:98,pro:11,carb:3.4,fat:4.3,fiber:0,unit:'bowl',unitG:200},
+  'dahi':{cal:98,pro:11,carb:3.4,fat:4.3,fiber:0,unit:'bowl',unitG:200},
+  'paneer':{cal:265,pro:18,carb:3.5,fat:20,fiber:0,unit:'piece',unitG:100},
+  'cottage cheese':{cal:265,pro:18,carb:3.5,fat:20,fiber:0,unit:'piece',unitG:100},
+  'buttermilk':{cal:40,pro:3.3,carb:4.9,fat:0.9,fiber:0,unit:'glass',unitG:250},
+  'chaas':{cal:40,pro:3.3,carb:4.9,fat:0.9,fiber:0,unit:'glass',unitG:250},
+  'lassi':{cal:150,pro:5,carb:25,fat:3,fiber:0,unit:'glass',unitG:250},
+  'ghee':{cal:900,pro:0,carb:0,fat:100,fiber:0,unit:'tsp',unitG:5},
+  'butter':{cal:717,pro:0.9,carb:0.1,fat:81,fiber:0,unit:'tsp',unitG:5},
+  'cheese':{cal:402,pro:25,carb:1.3,fat:33,fiber:0,unit:'slice',unitG:25},
+  'egg':{cal:155,pro:13,carb:1.1,fat:11,fiber:0,unit:'piece',unitG:55},
+  'boiled egg':{cal:155,pro:13,carb:1.1,fat:11,fiber:0,unit:'piece',unitG:55},
+  'egg white':{cal:52,pro:11,carb:0.7,fat:0.2,fiber:0,unit:'piece',unitG:33},
+  'omelette':{cal:155,pro:13,carb:1.1,fat:11,fiber:0,unit:'piece',unitG:55},
+  'chicken':{cal:165,pro:31,carb:0,fat:3.6,fiber:0,unit:'piece',unitG:100},
+  'chicken breast':{cal:165,pro:31,carb:0,fat:3.6,fiber:0,unit:'piece',unitG:100},
+  'chicken curry':{cal:185,pro:18,carb:4,fat:11,fiber:1,unit:'bowl',unitG:200},
+  'fish':{cal:136,pro:22,carb:0,fat:5,fiber:0,unit:'piece',unitG:100},
+  'tuna':{cal:144,pro:30,carb:0,fat:2,fiber:0,unit:'bowl',unitG:100},
+  'potato':{cal:77,pro:2,carb:17,fat:0.1,fiber:2,unit:'medium',unitG:150},
+  'aloo':{cal:77,pro:2,carb:17,fat:0.1,fiber:2,unit:'medium',unitG:150},
+  'sweet potato':{cal:86,pro:1.6,carb:20,fat:0.1,fiber:3,unit:'medium',unitG:130},
+  'spinach':{cal:23,pro:2.9,carb:3.6,fat:0.4,fiber:2,unit:'bowl',unitG:100},
+  'palak':{cal:23,pro:2.9,carb:3.6,fat:0.4,fiber:2,unit:'bowl',unitG:100},
+  'broccoli':{cal:34,pro:2.8,carb:7,fat:0.4,fiber:2.6,unit:'bowl',unitG:100},
+  'carrot':{cal:41,pro:0.9,carb:10,fat:0.2,fiber:3,unit:'medium',unitG:80},
+  'tomato':{cal:18,pro:0.9,carb:3.9,fat:0.2,fiber:1.2,unit:'medium',unitG:100},
+  'onion':{cal:40,pro:1.1,carb:9,fat:0.1,fiber:1.7,unit:'medium',unitG:80},
+  'cauliflower':{cal:25,pro:1.9,carb:5,fat:0.3,fiber:2,unit:'bowl',unitG:100},
+  'gobi':{cal:25,pro:1.9,carb:5,fat:0.3,fiber:2,unit:'bowl',unitG:100},
+  'peas':{cal:81,pro:5.4,carb:14,fat:0.4,fiber:5,unit:'bowl',unitG:100},
+  'bhindi':{cal:33,pro:1.9,carb:7,fat:0.2,fiber:3.2,unit:'bowl',unitG:100},
+  'okra':{cal:33,pro:1.9,carb:7,fat:0.2,fiber:3.2,unit:'bowl',unitG:100},
+  'sabji':{cal:80,pro:2,carb:10,fat:3,fiber:3,unit:'bowl',unitG:150},
+  'sabzi':{cal:80,pro:2,carb:10,fat:3,fiber:3,unit:'bowl',unitG:150},
+  'mixed veg':{cal:45,pro:2,carb:9,fat:0.3,fiber:2.5,unit:'bowl',unitG:150},
+  'banana':{cal:89,pro:1.1,carb:23,fat:0.3,fiber:2.6,unit:'medium',unitG:120},
+  'apple':{cal:52,pro:0.3,carb:14,fat:0.2,fiber:2.4,unit:'medium',unitG:180},
+  'mango':{cal:60,pro:0.8,carb:15,fat:0.4,fiber:1.6,unit:'medium',unitG:200},
+  'orange':{cal:47,pro:0.9,carb:12,fat:0.1,fiber:2.4,unit:'medium',unitG:130},
+  'papaya':{cal:43,pro:0.5,carb:11,fat:0.3,fiber:1.7,unit:'bowl',unitG:150},
+  'grapes':{cal:69,pro:0.7,carb:18,fat:0.2,fiber:0.9,unit:'bowl',unitG:150},
+  'guava':{cal:68,pro:2.6,carb:14,fat:1,fiber:5.4,unit:'medium',unitG:100},
+  'pomegranate':{cal:83,pro:1.7,carb:19,fat:1.2,fiber:4,unit:'medium',unitG:150},
+  'watermelon':{cal:30,pro:0.6,carb:7.6,fat:0.2,fiber:0.4,unit:'bowl',unitG:250},
+  'peanuts':{cal:567,pro:26,carb:16,fat:49,fiber:8,unit:'handful',unitG:30},
+  'almonds':{cal:579,pro:21,carb:22,fat:50,fiber:12,unit:'handful',unitG:28},
+  'walnuts':{cal:654,pro:15,carb:14,fat:65,fiber:6.7,unit:'handful',unitG:28},
+  'cashews':{cal:553,pro:18,carb:30,fat:44,fiber:3,unit:'handful',unitG:28},
+  'dry fruits':{cal:350,pro:8,carb:45,fat:15,fiber:5,unit:'handful',unitG:30},
+  'peanut butter':{cal:588,pro:25,carb:20,fat:50,fiber:6,unit:'tbsp',unitG:16},
+  'flaxseed':{cal:534,pro:18,carb:29,fat:42,fiber:27,unit:'tbsp',unitG:10},
+  'chia seeds':{cal:486,pro:17,carb:42,fat:31,fiber:34,unit:'tbsp',unitG:12},
+  'sattu':{cal:406,pro:22,carb:65,fat:5,fiber:18,unit:'glass',unitG:50},
+  'tofu':{cal:76,pro:8,carb:2,fat:4.8,fiber:0.3,unit:'piece',unitG:100},
+  'tea':{cal:30,pro:0.5,carb:5,fat:1.5,fiber:0,unit:'cup',unitG:240},
+  'chai':{cal:30,pro:0.5,carb:5,fat:1.5,fiber:0,unit:'cup',unitG:240},
+  'coffee':{cal:10,pro:0.3,carb:1.5,fat:0.2,fiber:0,unit:'cup',unitG:240},
+  'juice':{cal:50,pro:0.5,carb:12,fat:0.2,fiber:0.5,unit:'glass',unitG:200},
+  'coconut water':{cal:19,pro:0.7,carb:3.7,fat:0.2,fiber:1,unit:'glass',unitG:250},
+  'biryani':{cal:280,pro:12,carb:40,fat:9,fiber:2,unit:'plate',unitG:300},
+  'khichdi':{cal:154,pro:6,carb:28,fat:2,fiber:3,unit:'bowl',unitG:200},
+  'vada pav':{cal:292,pro:6,carb:44,fat:10,fiber:3,unit:'piece',unitG:120},
+  'pav bhaji':{cal:220,pro:6,carb:33,fat:8,fiber:4,unit:'plate',unitG:250},
+  'pakora':{cal:295,pro:7,carb:31,fat:16,fiber:3,unit:'piece',unitG:50},
+  'dhokla':{cal:160,pro:5,carb:28,fat:4,fiber:2,unit:'piece',unitG:80},
+  'sandwich':{cal:250,pro:8,carb:35,fat:9,fiber:3,unit:'piece',unitG:120},
+  'halwa':{cal:340,pro:4,carb:55,fat:12,fiber:1,unit:'bowl',unitG:100},
+  'kheer':{cal:150,pro:4,carb:25,fat:4,fiber:0,unit:'bowl',unitG:150},
+  'ladoo':{cal:350,pro:5,carb:55,fat:12,fiber:2,unit:'piece',unitG:50},
+  'gulab jamun':{cal:318,pro:4,carb:57,fat:9,fiber:0,unit:'piece',unitG:60},
+  'sugar':{cal:387,pro:0,carb:100,fat:0,fiber:0,unit:'tsp',unitG:5},
+  'honey':{cal:304,pro:0.3,carb:82,fat:0,fiber:0,unit:'tsp',unitG:7},
+  'oil':{cal:884,pro:0,carb:0,fat:100,fiber:0,unit:'tsp',unitG:5},
+  'ghee':{cal:900,pro:0,carb:0,fat:100,fiber:0,unit:'tsp',unitG:5},
+};
+
+const QTY_WORDS={'half':0.5,'quarter':0.25,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'a':1,'an':1,'small':0.75,'large':1.5,'big':1.5,'medium':1,'full':1,'few':3,'handful':1,'couple':2};
+const EXERCISE_BURNS={'walk':120,'walking':120,'run':300,'running':300,'jog':240,'jogging':240,'yoga':100,'cycling':200,'swim':250,'swimming':250,'gym':200,'workout':200,'dance':150,'dancing':150,'hiit':300,'zumba':200,'badminton':200,'skipping':300,'skip':300,'rope':300};
+
+function parseQty(s){s=s.toLowerCase().trim();if(/^\d+\.?\d*$/.test(s))return parseFloat(s);if(/^\d+\/\d+$/.test(s)){const p=s.split('/');return p[0]/p[1];}return QTY_WORDS[s]||1;}
+
+function findFood(name){
+  name=name.toLowerCase().trim();
+  // Direct match
+  if(FOOD_DB[name])return[name,FOOD_DB[name]];
+  // Alias map for common colloquial names
+  const ALIAS={'bengal gram':'chana','bengal gram dal':'chana dal','chick pea':'chana','chickpea':'chana',
+    'green gram dal':'moong dal','yellow dal':'moong dal','yellow moong':'moong dal',
+    'red lentil':'masoor dal','red dal':'masoor dal','black lentil':'urad dal',
+    'besan':'chana dal','gram flour':'chana dal','groundnut':'peanuts','groundnuts':'peanuts',
+    'soya':'soya chunks','soy':'soya chunks','soy chunks':'soya chunks',
+    'paneer cubes':'paneer','cottage':'paneer','anda':'egg','eggs':'egg','boiled eggs':'boiled egg',
+    'dahi':'curd','yogurt':'curd','yoghurt':'curd','chawal':'rice','white rice':'rice',
+    'aloo':'potato','potatoes':'potato','sweet corn':'peas','corn':'peas',
+    'matar':'peas','mutter':'peas','palak':'spinach','methi':'spinach',
+    'bitter gourd':'bhindi','drumstick':'bhindi','lauki':'bhindi','tinda':'bhindi',
+    'shimla mirch':'bhindi','capsicum':'bhindi','brinjal':'bhindi','baingan':'bhindi',
+    'moong beans':'moong sprouts','bean sprouts':'sprouts',
+    'peanut':'peanuts','groundnut butter':'peanut butter','pb':'peanut butter',
+    'satoo':'sattu','sattoo':'sattu','chhole':'chole','choley':'chole',
+    'rajmah':'rajma','kidney beans':'rajma','kidney bean':'rajma',
+    'masala chawal':'biryani','pulao':'biryani',
+    'apple juice':'juice','orange juice':'juice','mango juice':'juice',
+    'nimbu pani':'coconut water','shikanji':'coconut water',
+    'maida':'bread','atta':'roti','wheat':'roti',
+  };
+  if(ALIAS[name])return findFood(ALIAS[name]);
+  // Partial match (key inside name or name inside key)
+  for(const key of Object.keys(FOOD_DB)){if(name.includes(key)||key.includes(name))return[key,FOOD_DB[key]];}
+  // Word overlap (any word >3 chars matching)
+  const words=name.split(' ');
+  for(const key of Object.keys(FOOD_DB)){if(words.some(w=>w.length>3&&key.includes(w)))return[key,FOOD_DB[key]];}
+  return null;
+}
+
+function parseMealText(text){
+  const lines=text.split(/[\n,]+/).map(l=>l.trim()).filter(Boolean);
+  const results=[],unrecognized=[];
+  for(const line of lines){
+    if(!line)continue;
+    const lower=line.toLowerCase();
+    let qty=1,foodName='',gramsOverride=null;
+    const gMatch=lower.match(/^(\d+\.?\d*)\s*(g|grams|kg)\s+(\S.+)$/);
+    if(gMatch){
+      gramsOverride=parseFloat(gMatch[1])*(gMatch[2]==='kg'?1000:1);
+      foodName=gMatch[3];
+    }else{
+      const m=lower.match(/^(\d+\.?\d*|\d+\/\d+|half|quarter|one|two|three|four|five|six|a|an|small|large|big|medium|full|few|couple)?\s*(?:(bowl|plate|glass|cup|piece|pieces|slice|slices|pack|scoop|handful|tsp|tbsp)\s+)?(?:of\s+)?(.+)$/);
+      if(m){qty=m[1]?parseQty(m[1]):1;foodName=m[3]||lower;}else{foodName=lower;}
+    }
+    const found=findFood(foodName);
+    if(!found){unrecognized.push(line);continue;}
+    const[key,food]=found;
+    const grams=gramsOverride!==null?gramsOverride:(food.unitG||100)*qty;
+    const f=grams/100;
+    results.push({food:key,display:line,grams,cal:Math.round(food.cal*f),pro:Math.round(food.pro*f*10)/10,carb:Math.round(food.carb*f*10)/10,fat:Math.round(food.fat*f*10)/10,fiber:Math.round(food.fiber*f*10)/10});
+  }
+  return{results,unrecognized};
+}
+
+function parseExercise(text){
+  if(!text)return 0;
+  let burn=0;const lower=text.toLowerCase();
+  const durs=lower.match(/(\d+)\s*(?:min|minute|minutes|hr|hour|hours)/g)||[];
+  const totalMin=durs.reduce((a,d)=>{const n=parseInt(d);return a+(d.includes('hr')||d.includes('hour')?n*60:n);},0)||30;
+  let burnPer30=0;
+  for(const[ex,b]of Object.entries(EXERCISE_BURNS)){if(lower.includes(ex))burnPer30=Math.max(burnPer30,b);}
+  const reps=lower.match(/(\d+)\s*(?:push.?up|sit.?up|squat|burpee|pullup)/g)||[];
+  reps.forEach(r=>burn+=parseInt(r)*0.5);
+  if(burnPer30>0)burn+=(totalMin/30)*burnPer30;else if(totalMin>0)burn+=totalMin*4;
+  return Math.round(burn);
+}
+
+const SUGGESTIONS=[
+  {name:'Soya chunks (boiled, 30g dry)',desc:'Highest protein per rupee in India.',pro:15,cal:90},
+  {name:'2 Boiled eggs',desc:'Complete protein, quick and filling.',pro:13,cal:155},
+  {name:'1 bowl moong dal',desc:'Light, high protein, easy to digest.',pro:18,cal:232},
+  {name:'100g paneer',desc:'Protein-rich and satisfying.',pro:18,cal:265},
+  {name:'1 glass milk',desc:'Protein + calcium + carbs together.',pro:8,cal:153},
+  {name:'Sattu drink (50g)',desc:'High protein + fiber. Mix in water with lemon.',pro:11,cal:203},
+  {name:'1 bowl curd (dahi)',desc:'Protein + probiotics. Great with meals.',pro:22,cal:196},
+  {name:'1 bowl chana',desc:'Slow carbs + protein. Very filling.',pro:18,cal:328},
+  {name:'30g peanuts',desc:'Protein + healthy fats snack.',pro:8,cal:170},
+  {name:'1 bowl rajma',desc:'Protein + fiber + iron.',pro:18,cal:254},
+  {name:'1 tbsp peanut butter',desc:'Great on roti or bread for protein + fat.',pro:4,cal:94},
+  {name:'1 bowl sprouts',desc:'Low cal, raw, high nutrient density.',pro:3,cal:30},
+];
+
+const DEFAULT_PRIORITY=[
+  {id:'p1',name:'Morning exercise',note:'20 min strength'},
+  {id:'p2',name:'Breakfast',note:'High protein — eggs, milk, sprouts'},
+  {id:'p3',name:'Web Dev — 1 hr',note:'Build. Your portfolio is your pitch.'},
+  {id:'p4',name:'Lunch',note:'Dal, rice, veggies, protein'},
+  {id:'p5',name:'Evening snack',note:'Peanut butter, banana, dry fruits'},
+  {id:'p6',name:'DSA — 1 hr',note:'LeetCode / GFG'},
+  {id:'p7',name:'Dinner',note:'Filling — eat enough to grow'},
+  {id:'p8',name:'2.5L water',note:'Track it through the day'},
+  {id:'p9',name:'Aptitude — 1 hr',note:'Quant, verbal, reasoning'},
+  {id:'p10',name:'Eng comm — 1 hr',note:'Shadow, write, speak out loud'},
+];
+const DEFAULT_EXTRAS=[
+  {id:'e1',cat:'mind',name:'Read the news',note:'Inshorts, 10 min.'},
+  {id:'e2',cat:'mind',name:'Read 10 pages',note:'Biography, self-growth, finance'},
+  {id:'e3',cat:'mind',name:'Journal 5 min',note:'What did I feel? Who am I becoming?'},
+  {id:'e4',cat:'mind',name:'Breathing exercise',note:'4 in, 4 hold, 4 out, 4 hold'},
+  {id:'e5',cat:'nodoom',name:'No doom scroll today',note:'Phone down. You control your attention.'},
+  {id:'e6',cat:'self',name:'Called parents',note:'Two minutes. It matters.'},
+  {id:'e7',cat:'self',name:'Talked to a friend',note:'Build bonds.'},
+  {id:'e8',cat:'self',name:'Went outside',note:'10 min of sun. Resets your brain.'},
+  {id:'e9',cat:'self',name:'Something creative',note:'Paint, sketch, cook, dance'},
+  {id:'e10',cat:'self',name:'Full self-care',note:'Skin, hair, nails — invest in yourself'},
+  {id:'e11',cat:'self',name:'Evening exercise',note:'20 min walk / run'},
+];
+const CAT_TITLES={mind:'Mind',nodoom:'No doom scroll',self:'Joy & self'};
+const MEALS=[
+  {id:'breakfast',label:'Breakfast',time:'Morning',ph:'2 eggs, 1 glass milk, 2 roti, banana...'},
+  {id:'lunch',label:'Lunch',time:'Afternoon',ph:'1 bowl dal, 2 roti, curd, rice...'},
+  {id:'snack',label:'Evening snack',time:'Evening',ph:'30g peanuts, 1 banana, bread peanut butter...'},
+  {id:'dinner',label:'Dinner',time:'Night',ph:'1 bowl rajma, 2 roti, salad, curd...'},
+];
+const MACRO_CFG={
+  calories:{color:'#c0504a',bg:'#fdf0ef',label:'Calories',unit:'kcal'},
+  protein:{color:'#3a9e6a',bg:'#e6f5ed',label:'Protein',unit:'g'},
+  carbs:{color:'#b8860b',bg:'#fdf8e6',label:'Carbs',unit:'g'},
+  fats:{color:'#3a7ab8',bg:'#eef4fc',label:'Fats',unit:'g'},
+  fiber:{color:'#7a9e87',bg:'#f0f8f2',label:'Fiber',unit:'g'},
+};
+const REDIRECTS=["Open LeetCode. One easy problem. That's your career.","20 push-ups right now. Your body is being built in moments like this.","Open your web dev project. Ship one small thing.","Write: what do I want my life to look like in a year?","Put on a song and move. Just five minutes.","Call someone who makes you laugh.","The girl you're becoming is decided right now.","Drink water. Eat something. Take care of this body.","You have space. Fill it with something that builds you.","Read 5 pages. Feed your brain.","Go outside for 10 minutes. Sun, air, reset.","The feeling passes in 20 minutes. Set a timer and work.","Your future self — hired, fit, confident — is built right now.","Journal it. Write, close the book, then get to work.","One more tick on the checklist. Go."];
+const QUOTES=["She became so focused on her own growth, nothing could distract her.","Your career is built one hour at a time. This is that hour.","Showing up for yourself every day — that's the whole thing.","The strongest version of you is made in the quiet, ordinary days.","Discipline today is freedom tomorrow.","Do the work. The rest will follow.","Your world gets bigger every time you choose yourself."];
+const SNAPS=["Stand up. Shake your arms out. Sit back down. Brain reset.","Drink a full glass of water. Then read your next line out loud.","Close your eyes — breathe in 4, hold 4, out 4. Once. Now open and read.","Write the next concept on paper. Just writing it wakes your brain.","Splash cold water on your face. 30 seconds. Come back.","Set a 10 minute timer. You only have to focus until it rings.","Read your last note out loud like you're explaining it to someone.","10 jumping jacks. Sit back down. Blood moving = brain working.","Feet flat on the floor. Sit straight. One breath. Go."];
+
+let missData={},checkData={},foodData={},weightData={currentWeight:43};
+let goalData={current:43,target:50,months:10,type:'muscle',activity:1.55,age:21};
+let priItems=[],extItems=[],priEditMode=false,extEditMode=false;
+let calYear,calMonth;
+let TARGETS={calories:2600,protein:105,carbs:260,fats:72,fiber:25};
+
+function load(){
+  const p=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(def));}catch{return def;}};
+  missData=p(KM,{});checkData=p(KC,{});foodData=p(KF,{});
+  weightData=p(KW,{currentWeight:43});goalData=p(KG,{current:43,target:50,months:10,type:'muscle',activity:1.55,age:21});
+  priItems=p(KPR,JSON.parse(JSON.stringify(DEFAULT_PRIORITY)));
+  extItems=p(KEX,JSON.parse(JSON.stringify(DEFAULT_EXTRAS)));
+  recalcTargets();
+}
+function save(){
+  localStorage.setItem(KM,JSON.stringify(missData));localStorage.setItem(KC,JSON.stringify(checkData));
+  localStorage.setItem(KF,JSON.stringify(foodData));localStorage.setItem(KW,JSON.stringify(weightData));
+  localStorage.setItem(KG,JSON.stringify(goalData));localStorage.setItem(KPR,JSON.stringify(priItems));
+  localStorage.setItem(KEX,JSON.stringify(extItems));
+}
+function calcBMR(w,age){return 10*w+6.25*160-5*age-161;}
+function recalcTargets(){
+  const g=goalData,w=parseFloat(g.current)||43,tgt=parseFloat(g.target)||50,months=parseInt(g.months)||10;
+  const activity=parseFloat(g.activity)||1.55,age=parseInt(g.age)||21;
+  const tdee=Math.round(calcBMR(w,age)*activity),kgPM=(tgt-w)/months;
+  let surplus=0,pm=2.0;
+  if(g.type==='muscle'){surplus=Math.max(200,Math.min(500,Math.round((kgPM*7700)/30)));pm=2.0;}
+  else if(g.type==='lose'){surplus=Math.max(-700,Math.min(-200,-Math.round((Math.abs(kgPM)*7700)/30)));pm=2.2;}
+  const cal=Math.max(1500,tdee+surplus),pro=Math.round(w*pm),fat=Math.round(cal*0.25/9);
+  TARGETS={calories:cal,protein:pro,carbs:Math.max(50,Math.round((cal-pro*4-fat*9)/4)),fats:fat,fiber:25};
+}
+function calcGoalPreview(){
+  const cur=parseFloat(document.getElementById('gCurrent').value),tgt=parseFloat(document.getElementById('gTarget').value),months=parseInt(document.getElementById('gMonths').value);
+  const type=document.getElementById('gType').value,activity=parseFloat(document.getElementById('gActivity').value),age=parseInt(document.getElementById('gAge').value)||21;
+  if(!cur||!tgt||!months)return null;
+  const kgPM=(tgt-cur)/months,tdee=Math.round(calcBMR(cur,age)*activity);
+  let surplus=0,pm=2.0,note='';
+  if(type==='muscle'){surplus=Math.max(200,Math.min(500,Math.round((kgPM*7700)/30)));pm=2.0;note=kgPM>1.2?`${kgPM.toFixed(1)} kg/month is aggressive.`:kgPM>=0.5?`${kgPM.toFixed(1)} kg/month is solid and realistic.`:`${kgPM.toFixed(1)} kg/month is clean and conservative.`;}
+  else if(type==='lose'){const l=Math.abs(kgPM);surplus=Math.max(-700,Math.min(-200,-Math.round((l*7700)/30)));pm=2.2;note=l>1?`Losing ${l.toFixed(1)} kg/month — keep protein high.`:`${l.toFixed(1)} kg/month is healthy.`;}
+  else note='Eat at maintenance, train hard, sleep well.';
+  const cal=Math.max(1500,tdee+surplus),pro=Math.round(cur*pm),fat=Math.round(cal*0.25/9);
+  return{calories:cal,protein:pro,carbs:Math.max(50,Math.round((cal-pro*4-fat*9)/4)),fats:fat,fiber:25,note};
+}
+function previewGoal(){
+  const p=calcGoalPreview(),box=document.getElementById('goalPreview');
+  if(!p){box.style.display='none';return;}
+  box.style.display='block';
+  document.getElementById('goalPreviewRows').innerHTML=[['Calories/day',p.calories+' kcal'],['Protein/day',p.protein+'g'],['Carbs/day',p.carbs+'g'],['Fats/day',p.fats+'g']].map(([k,v])=>`<div class="gp-row"><span class="gp-key">${k}</span><span class="gp-val">${v}</span></div>`).join('');
+  document.getElementById('goalPreviewNote').textContent=p.note;
+}
+function openGoalModal(){
+  const g=goalData;
+  document.getElementById('gCurrent').value=g.current||'';document.getElementById('gTarget').value=g.target||'';
+  document.getElementById('gMonths').value=g.months||'';document.getElementById('gType').value=g.type||'muscle';
+  document.getElementById('gActivity').value=g.activity||1.55;document.getElementById('gAge').value=g.age||'';
+  previewGoal();document.getElementById('goalModal').classList.add('open');
+}
+function closeGoalModal(){document.getElementById('goalModal').classList.remove('open');}
+function maybeCloseModal(e){if(e.target===document.getElementById('goalModal'))closeGoalModal();}
+function saveGoal(){
+  const cur=parseFloat(document.getElementById('gCurrent').value),tgt=parseFloat(document.getElementById('gTarget').value),months=parseInt(document.getElementById('gMonths').value);
+  if(!cur||!tgt||!months){alert('Please fill current weight, target weight, and timeframe.');return;}
+  goalData={current:cur,target:tgt,months,type:document.getElementById('gType').value,activity:parseFloat(document.getElementById('gActivity').value),age:parseInt(document.getElementById('gAge').value)||21};
+  weightData.currentWeight=cur;recalcTargets();save();closeGoalModal();renderWeightCard();renderFoodPage();
+}
+function updatePlant(pct){
+  [{id:'leaf1',at:10},{id:'leaf2',at:25},{id:'leaf3',at:50},{id:'leaf4',at:75},{id:'flower',at:95}].forEach(t=>{const el=document.getElementById(t.id);if(el)el.style.opacity=pct>=t.at?'1':'0';});
+  document.getElementById('plantPct').textContent=pct+'%';
+}
+function getKey(d){d=d||new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function addMiss(){
+  const k=getKey();missData[k]=(missData[k]||0)+1;save();
+  document.getElementById('redirTxt').textContent=REDIRECTS[Math.floor(Math.random()*REDIRECTS.length)];
+  document.getElementById('redir').classList.add('show');
+  const btn=document.querySelector('.miss-btn'),r=btn.getBoundingClientRect();
+  const el=document.createElement('div');el.className='heart-float';el.textContent='💭';
+  el.style.left=(r.left+r.width/2-10)+'px';el.style.top=r.top+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),900);renderHome();
+}
+function snapFocus(){
+  document.getElementById('focusSnapTxt').textContent=SNAPS[Math.floor(Math.random()*SNAPS.length)];
+  document.getElementById('focusSnap').classList.add('show');
+}
+function renderHome(){
+  const k=getKey(),missToday=missData[k]||0,allItems=[...priItems,...extItems];
+  const meDone=Object.values(checkData[k]||{}).filter(Boolean).length,total=allItems.length;
+  const pct=total?Math.round((meDone/total)*100):0;
+  document.getElementById('hvmHim').textContent=missToday;document.getElementById('hvmMe').textContent=meDone;
+  const t=missToday+meDone,hp=t?Math.round((missToday/t)*100):50;
+  document.getElementById('barHim').style.width=hp+'%';document.getElementById('barMe').style.width=(100-hp)+'%';
+  const v=document.getElementById('verdict');
+  if(!t)v.innerHTML='Every tick on your list grows the plant. 🌱';
+  else if(meDone>missToday)v.innerHTML=`<b>You're ahead.</b> ${meDone} for you, ${missToday} crossings.`;
+  else if(meDone===missToday)v.innerHTML=`Tied. One more task and <b>you take the lead.</b>`;
+  else v.innerHTML=`He's crossed your mind ${missToday}× today. <b>Go tick something.</b>`;
+  updatePlant(pct);
+  document.getElementById('snapDone').textContent=meDone;
+  let best=0;allItems.forEach(item=>{let s=0,d=new Date();for(let i=0;i<366;i++){d.setDate(d.getDate()-1);const dk=getKey(d);if(checkData[dk]&&checkData[dk][item.id])s++;else break;}if(s>best)best=s;});
+  document.getElementById('snapStreak').textContent=best;
+  document.getElementById('snapTotal').textContent=Object.values(checkData).reduce((a,d)=>a+Object.values(d).filter(Boolean).length,0);
+  const DL=['S','M','T','W','T','F','S'],now=new Date(),days=[];
+  for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);days.push(d);}
+  document.getElementById('weekStrip').innerHTML=days.map(dd=>{
+    const dk=getKey(dd),him=missData[dk]||0,me=Object.values(checkData[dk]||{}).filter(Boolean).length;
+    const mx=Math.max(him,me,1),hh=Math.max(Math.round((him/mx)*28),him>0?3:0),mh=Math.max(Math.round((me/mx)*28),me>0?3:0),isT=dk===getKey();
+    return`<div class="ws-day"><div class="ws-dl" style="${isT?'color:var(--accent)':''}">${DL[dd.getDay()]}</div><div class="ws-bars"><div class="ws-b him" style="height:${hh}px"></div><div class="ws-b me" style="height:${mh}px"></div></div><div class="ws-date" style="${isT?'color:var(--accent)':''}">${dd.getDate()}</div></div>`;
+  }).join('');
+}
+function renderHeaderInfo(){
+  const h=new Date().getHours();
+  document.getElementById('greetText').innerHTML=`<em>her era</em>`;
+  const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],d=new Date();
+  document.getElementById('headerDate').textContent=`${D[d.getDay()]}, ${d.getDate()} ${M[d.getMonth()]}`;
+  document.getElementById('headerQuote').textContent=QUOTES[d.getDay()%QUOTES.length];
+}
+function togglePriEdit(){priEditMode=!priEditMode;const btn=document.getElementById('priEditBtn');btn.textContent=priEditMode?'✓ Done':'✎ Edit';btn.classList.toggle('active',priEditMode);renderPriGrid();}
+function toggleExtEdit(){extEditMode=!extEditMode;const btn=document.getElementById('extEditBtn');btn.textContent=extEditMode?'✓ Done':'✎ Edit';btn.classList.toggle('active',extEditMode);renderExtras();}
+function renderPriGrid(){
+  const k=getKey(),cd=checkData[k]||{};
+  const addRow=`<div class="add-item-row${priEditMode?' show':''}" id="priAddRow"><input class="add-item-input" id="priAddInput" placeholder="New item name..." maxlength="40"><button class="add-item-btn" onclick="addPriItem()">+ Add</button></div>`;
+  document.getElementById('priGrid').innerHTML=priItems.map(p=>{
+    if(priEditMode)return`<div class="pri-item card edit-mode"><div style="flex:1"><input class="pi-edit-name" value="${escHtml(p.name)}" onblur="updatePriName('${p.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()"></div><button class="pi-del-btn" onclick="delPriItem('${p.id}')">✕</button></div>`;
+    const done=!!cd[p.id];
+    return`<div class="pri-item card${done?' done':''}" onclick="toggleItem('${p.id}')"><div class="pi-dot"></div><div><div class="pi-name">${escHtml(p.name)}</div><div class="pi-note">${escHtml(p.note||'')}</div></div></div>`;
+  }).join('')+addRow;
+}
+function addPriItem(){const inp=document.getElementById('priAddInput');const name=inp.value.trim();if(!name)return;priItems.push({id:'p_'+Date.now(),name,note:''});inp.value='';save();renderPriGrid();setTimeout(()=>{const el=document.getElementById('priAddInput');if(el)el.focus();},50);}
+function delPriItem(id){priItems=priItems.filter(p=>p.id!==id);save();renderPriGrid();renderHome();}
+function updatePriName(id,val){const item=priItems.find(p=>p.id===id);if(item&&val.trim())item.name=val.trim();save();}
+function renderExtras(){
+  const k=getKey(),cd=checkData[k]||{};
+  document.getElementById('extrasContent').innerHTML=['mind','nodoom','self'].map(cat=>{
+    const items=extItems.filter(e=>e.cat===cat),done=items.filter(e=>!!cd[e.id]).length;
+    return`<div class="ext-sec"><div class="ext-sec-title">${CAT_TITLES[cat]} <span class="ext-badge">${done}/${items.length}</span></div><div class="ext-items">${items.map(e=>{
+      if(extEditMode)return`<div class="ext-item c-${e.cat} edit-mode-ext"><div style="flex:1"><input class="ei-edit-name" value="${escHtml(e.name)}" onblur="updateExtName('${e.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()"></div><button class="ei-del-btn" onclick="delExtItem('${e.id}')">✕</button></div>`;
+      const d=!!cd[e.id];
+      return`<div class="ext-item c-${e.cat}${d?' done':''}" onclick="toggleItem('${e.id}')"><div class="ei-dot"></div><div><div class="ei-name">${escHtml(e.name)}</div>${e.note?`<div class="ei-note">${escHtml(e.note)}</div>`:''}</div></div>`;
+    }).join('')}</div>${extEditMode?`<div class="ext-add-row show"><input class="add-item-input" id="extAdd_${cat}" placeholder="Add to ${CAT_TITLES[cat]}..." maxlength="40" style="flex:1"><button class="add-item-btn" onclick="addExtItem('${cat}')">+ Add</button></div>`:''}</div>`;
+  }).join('');
+}
+function addExtItem(cat){const inp=document.getElementById('extAdd_'+cat);if(!inp)return;const name=inp.value.trim();if(!name)return;extItems.push({id:'e_'+Date.now(),cat,name,note:''});inp.value='';save();renderExtras();renderHome();}
+function delExtItem(id){extItems=extItems.filter(e=>e.id!==id);save();renderExtras();renderHome();}
+function updateExtName(id,val){const item=extItems.find(e=>e.id===id);if(item&&val.trim())item.name=val.trim();save();}
+function toggleItem(id){
+  if(priEditMode||extEditMode)return;
+  const k=getKey();if(!checkData[k])checkData[k]={};
+  checkData[k][id]=!checkData[k][id];if(!checkData[k][id])delete checkData[k][id];
+  save();renderPriGrid();renderExtras();renderHome();
+}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function renderWeightCard(){
+  const w=weightData.currentWeight||goalData.current||43,gS=parseFloat(goalData.current)||43,gT=parseFloat(goalData.target)||50;
+  document.getElementById('wtCur').textContent=gS;document.getElementById('wtGoalNum').textContent=gT+' kg';
+  document.getElementById('wtStartLbl').textContent=gS+' kg';document.getElementById('wtGoalLbl').textContent=gT+' kg';
+  document.getElementById('wtVal').textContent=w.toFixed(1);
+  const pct=gT===gS?0:Math.min(100,Math.max(0,Math.round(((w-gS)/(gT-gS))*100)));
+  document.getElementById('wtBarFill').style.width=pct+'%';document.getElementById('wtPctLbl').textContent=pct+'% there';
+  const tl=goalData.type==='muscle'?'muscle gain':goalData.type==='lose'?'fat loss':'recomp';
+  document.getElementById('wtTip').innerHTML=`Goal: <b>${tl}</b> over ${goalData.months||10} months → <b>${TARGETS.calories} kcal</b> · <b>${TARGETS.protein}g protein</b> · <b>${TARGETS.carbs}g carbs</b> · <b>${TARGETS.fats}g fats</b>`;
+}
+function changeWeight(n){weightData.currentWeight=Math.round(((weightData.currentWeight||43)+n)*10)/10;save();renderWeightCard();}
+function renderFoodPage(){renderWeightCard();renderMealSections();renderFoodLog();}
+function renderMealSections(){
+  const k=getKey(),td=(foodData[k]&&foodData[k].meals)||{};
+  ['breakfast','lunch','snack','dinner'].forEach(id=>{
+    const el=document.getElementById('meal_'+id);if(el)el.value=td[id]||'';
+  });
+  const exEl=document.getElementById('exerciseInput');if(exEl)exEl.value=(foodData[k]&&foodData[k].exercise)||'';
+}
+function switchBkTab(id,tabEl){
+  document.querySelectorAll('.bk-tab').forEach(t=>t.classList.remove('active'));
+  tabEl.classList.add('active');
+  const rows=document.querySelectorAll('#foodSourceRows .food-src-item');
+  rows.forEach(r=>{r.style.display=(id==='all'||r.dataset.meal===id)?'':'none';});
+}
+function saveMealDraft(mid){const k=getKey();if(!foodData[k])foodData[k]={meals:{},exercise:'',result:null};if(!foodData[k].meals)foodData[k].meals={};foodData[k].meals[mid]=document.getElementById('meal_'+mid).value;save();}
+function saveExerciseDraft(){const k=getKey();if(!foodData[k])foodData[k]={meals:{},exercise:'',result:null};foodData[k].exercise=document.getElementById('exerciseInput').value;save();}
+
+function analyzeFood(){
+  const k=getKey(),meals=(foodData[k]&&foodData[k].meals)||{},exercise=(foodData[k]&&foodData[k].exercise)||'';
+  const allText=MEALS.map(m=>meals[m.id]||'').join('\n');
+  if(!allText.trim()){alert('Log at least one meal first!');return;}
+  let tCal=0,tPro=0,tCarb=0,tFat=0,tFiber=0;
+  const sources=[],unrecog=[];
+  MEALS.forEach(m=>{
+    if(!meals[m.id])return;
+    const{results,unrecognized}=parseMealText(meals[m.id]);
+    results.forEach(r=>{tCal+=r.cal;tPro+=r.pro;tCarb+=r.carb;tFat+=r.fat;tFiber+=r.fiber;sources.push({...r,meal:m.id});});
+    unrecog.push(...unrecognized);
+  });
+  const burned=parseExercise(exercise),adjCal=TARGETS.calories+(burned>0?Math.round(burned*0.6):0);
+  const ubox=document.getElementById('unrecogBox');
+  if(unrecog.length){ubox.textContent=`⚠ Couldn't recognise: ${unrecog.join(', ')} — try simpler names like "dal", "roti", "egg", "paneer"`;ubox.classList.add('show');}
+  else ubox.classList.remove('show');
+  const totals={calories:Math.round(tCal),protein:Math.round(tPro*10)/10,carbs:Math.round(tCarb*10)/10,fats:Math.round(tFat*10)/10,fiber:Math.round(tFiber*10)/10};
+  document.getElementById('nutMacros').innerHTML=['calories','protein','carbs','fats','fiber'].map(m=>{
+    const val=totals[m],cfg=MACRO_CFG[m],tgt=TARGETS[m],pct=Math.min(100,Math.round((val/tgt)*100));
+    return`<div class="nut-macro" style="border-color:${cfg.color}30;background:${cfg.bg}"><div class="nut-macro-val" style="color:${cfg.color}">${val}<span style="font-size:0.6rem;opacity:0.55;margin-left:2px">${cfg.unit}</span></div><div class="nut-macro-name">${cfg.label} <span style="opacity:0.5">/ ${tgt}</span></div><div class="nut-macro-bar"><div class="nut-macro-fill" style="width:${pct}%;background:${cfg.color}"></div></div></div>`;
+  }).join('');
+  document.getElementById('foodSourceRows').innerHTML=sources.map(s=>`<div class="food-src-item" data-meal="${s.meal}"><div class="food-src-name">${s.display}</div><div class="food-src-macros"><span class="food-src-tag p">${s.pro}g P</span><span class="food-src-tag c">${s.carb}g C</span><span class="food-src-tag f">${s.fat}g F</span><span class="food-src-tag k">${s.cal} kcal</span></div></div>`).join('');
+  document.querySelectorAll('.bk-tab').forEach((t,i)=>{t.classList.toggle('active',i===4);});
+  const rem={calories:Math.max(0,adjCal-tCal),protein:Math.max(0,TARGETS.protein-tPro),carbs:Math.max(0,TARGETS.carbs-tCarb),fats:Math.max(0,TARGETS.fats-tFat)};
+  let remHTML=Object.entries(rem).map(([m,r])=>{
+    const cfg=MACRO_CFG[m],tgt=m==='calories'?adjCal:TARGETS[m],pct=Math.min(100,Math.round(((tgt-r)/tgt)*100)),met=r<1;
+    return`<div class="rem-row"><div class="rem-name">${cfg.label}</div><div class="rem-bar-wrap"><div class="rem-bar-fill" style="width:${pct}%;background:${cfg.color}"></div></div><div class="rem-val ${met?'met':'under'}">${met?'✓ done':`${Math.round(r)}${cfg.unit} left`}</div></div>`;
+  }).join('');
+  if(burned>0)remHTML+=`<div style="font-size:0.7rem;color:var(--muted2);margin-top:8px">Burned ~${burned} kcal → calorie target adjusted up.</div>`;
+  document.getElementById('remRows').innerHTML=remHTML;
+  const remPro=rem.protein,remCal=rem.calories;
+  const sorted=SUGGESTIONS.sort((a,b)=>(Math.min(b.pro/Math.max(remPro,1),1)+Math.min(b.cal/Math.max(remCal,1),1))-(Math.min(a.pro/Math.max(remPro,1),1)+Math.min(a.cal/Math.max(remCal,1),1))).slice(0,3);
+  window._sortedSugg=sorted.concat(SUGGESTIONS.filter(s=>!sorted.includes(s)));
+  window._suggIdx=0;
+  renderSuggestions();
+  document.getElementById('nutCard').classList.add('show');
+  if(!foodData[k])foodData[k]={meals:{},exercise:'',result:null};
+  foodData[k].result={macros:{calories:Math.round(tCal),protein:Math.round(tPro),carbs:Math.round(tCarb),fats:Math.round(tFat)},ts:Date.now()};
+  save();renderFoodLog();
+}
+function renderSuggestions(){
+  const all=window._sortedSugg||[];if(!all.length)return;
+  const idx=window._suggIdx||0;
+  const pair=[all[idx%all.length],all[(idx+1)%all.length]];
+  const box=document.getElementById('suggList');
+  box.innerHTML=pair.map(o=>`<div class="sugg-opt"><div class="sugg-opt-title">${o.name}</div><div class="sugg-opt-desc">${o.desc}</div><div class="sugg-opt-macros"><span class="sugg-opt-tag">${o.pro}g protein</span><span class="sugg-opt-tag" style="background:var(--redlt);color:var(--red)">${o.cal} kcal</span></div></div>`).join('');
+}
+function rotateSuggestions(){
+  const all=window._sortedSugg||[];if(!all.length)return;
+  window._suggIdx=((window._suggIdx||0)+2)%all.length;
+  const box=document.getElementById('suggList');
+  box.style.opacity='0';box.style.transform='translateY(4px)';
+  setTimeout(()=>{renderSuggestions();box.style.transition='opacity 0.18s,transform 0.18s';box.style.opacity='1';box.style.transform='translateY(0)';},120);
+}
+function renderFoodLog(){
+  const list=document.getElementById('foodLogList'),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const entries=Object.entries(foodData).filter(([k,v])=>v&&v.result).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7);
+  if(!entries.length){list.innerHTML='<div class="food-log-empty">No logs yet — tap "Calculate my macros" after logging meals.</div>';return;}
+  list.innerHTML=entries.map(([k,v])=>{const pts=k.split('-'),lbl=`${parseInt(pts[2])} ${M[parseInt(pts[1])-1]}`,m=v.result.macros;
+    return`<div class="food-log-item card"><div class="fli-date">${lbl}</div><div class="fli-macros"><span class="fli-macro protein">${m.protein}g protein</span><span class="fli-macro carbs">${m.carbs}g carbs</span><span class="fli-macro fats">${m.fats}g fats</span><span class="fli-macro cals">${m.calories} kcal</span></div></div>`;
+  }).join('');
+}
+function renderCalendar(){
+  const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent=`${M[calMonth]} ${calYear}`;
+  const grid=document.getElementById('calGrid');grid.innerHTML='';
+  ['S','M','T','W','T','F','S'].forEach(d=>{const e=document.createElement('div');e.className='cal-dn';e.textContent=d;grid.appendChild(e);});
+  const firstDay=new Date(calYear,calMonth,1).getDay(),dim=new Date(calYear,calMonth+1,0).getDate(),tk=getKey();
+  for(let i=0;i<firstDay;i++){const e=document.createElement('div');e.className='cal-cell';grid.appendChild(e);}
+  const totalItems=[...priItems,...extItems].length||1;
+  for(let d=1;d<=dim;d++){
+    const k=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const el=document.createElement('div');el.className='cal-cell';if(k===tk)el.classList.add('today');
+    const miss=missData[k]||0;
+    const hab=Object.values(checkData[k]||{}).filter(Boolean).length;
+    const foodResult=foodData[k]&&foodData[k].result;
+    const foodCals=foodResult?foodResult.macros.calories:0;
+    // bar heights proportional, max 12px
+    const habPct=Math.min(1,hab/totalItems);
+    const foodPct=foodCals>0?Math.min(1,foodCals/TARGETS.calories):0;
+    const missPct=miss>0?Math.min(1,miss/5):0;
+    const habH=hab>0?Math.max(3,Math.round(habPct*12)):0;
+    const foodH=foodCals>0?Math.max(3,Math.round(foodPct*12)):0;
+    const missH=miss>0?Math.max(3,Math.round(missPct*12)):0;
+    let bars='';
+    if(missH>0)bars+=`<div class="cal-bar miss" style="height:${missH}px"></div>`;
+    if(habH>0)bars+=`<div class="cal-bar habit" style="height:${habH}px"></div>`;
+    if(foodH>0)bars+=`<div class="cal-bar food" style="height:${foodH}px"></div>`;
+    el.innerHTML=`<div class="cal-day-num">${d}</div>${bars?`<div class="cal-bars">${bars}</div>`:''}`;
+    grid.appendChild(el);
+  }
+  const pfx=`${calYear}-${String(calMonth+1).padStart(2,'0')}`;
+  const mT=Object.entries(missData).filter(([k])=>k.startsWith(pfx)).reduce((a,[,v])=>a+v,0);
+  const hD=Object.entries(checkData).filter(([k,v])=>k.startsWith(pfx)&&Object.values(v).some(Boolean)).length;
+  const fD=Object.entries(foodData).filter(([k,v])=>k.startsWith(pfx)&&v&&v.result).length;
+  const mb=document.getElementById('monthBox');
+  if(!mT&&!hD&&!fD)mb.innerHTML='Nothing tracked yet this month. Start today. 🌱';
+  else mb.innerHTML=`<b>${mT}</b> crossings · <b>${hD}</b> habit days · <b>${fD}</b> food logs`;
+}
+function changeMonth(dir){calMonth+=dir;if(calMonth<0){calMonth=11;calYear--;}if(calMonth>11){calMonth=0;calYear++;}renderCalendar();}
+function switchPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  ['home','check','food','cal'].forEach((p,i)=>{if(p===id)document.querySelectorAll('.ni')[i].classList.add('active');});
+  if(id==='cal')renderCalendar();if(id==='check'){renderPriGrid();renderExtras();}
+  if(id==='food')renderFoodPage();if(id==='home')renderHome();
+}
+load();
+const now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
+renderHeaderInfo();renderHome();
+</script>
+</body>
+</html>
